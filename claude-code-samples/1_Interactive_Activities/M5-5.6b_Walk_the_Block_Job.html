@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Walk the Block Job</title><style>
+:root{--green:#006747;--gold:#a8901f;--sand:#edebd1;--text:#303434;--slate:#466069;--red:#b23a2e;--tint:#e7f0ea;--ly:#faf3c8;
+--blue:#2f6db5;--purple:#7b52ab;--orange:#e07a1f;--teal:#138d90}
+*{box-sizing:border-box}
+body{margin:0;padding:16px;font-family:Arial,Helvetica,sans-serif;color:var(--text);background:#fff;line-height:1.45;font-size:15px}
+.tag{display:inline-block;background:var(--gold);color:#fff;font-weight:bold;font-size:12px;letter-spacing:.1em;padding:4px 10px;border-radius:4px}
+h1{font-size:23px;color:var(--green);margin:6px 0 4px;line-height:1.15}
+.dek{margin:0 0 12px;font-size:15.5px}
+.how{display:flex;gap:12px;align-items:flex-start;background:#fbf7e6;border:2px solid var(--gold);border-radius:10px;padding:10px 14px;margin:0 0 14px;font-size:14.5px}
+.how p{margin:0 0 4px}
+.badge{flex:none;border-radius:50%;display:inline-flex;align-items:center;justify-content:center}
+.card{border:3px solid var(--green);border-radius:14px;padding:14px 16px;margin:0 0 14px;background:#fff}
+.card h3{margin:0 0 6px;font-size:17px;color:var(--green);display:flex;align-items:center;gap:10px}
+.num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--green);color:#fff;font-weight:bold;display:inline-flex;align-items:center;justify-content:center;font-size:15px}
+.opts{display:grid;gap:8px;margin:10px 0 0}
+.opts.g1{grid-template-columns:1fr}.opts.g2{grid-template-columns:1fr 1fr}.opts.g3{grid-template-columns:1fr 1fr 1fr}
+@media (max-width:640px){.opts.g2,.opts.g3{grid-template-columns:1fr}}
+.opt{font:inherit;font-size:14px;text-align:left;cursor:pointer;background:#fff;border:2px solid #bdbdbd;border-radius:10px;padding:9px 11px;color:var(--text);display:flex;gap:10px;align-items:center;line-height:1.25}
+.opt:hover{border-color:var(--green)}
+.opt:focus-visible,.btn:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.opt.right{border-color:var(--green);background:var(--tint)}
+.opt.wrong{border-color:var(--red);background:#fbefed}
+.opt.ok{border-color:var(--gold);background:var(--ly)}
+.opt[disabled]{cursor:default}
+.fb{display:none;margin-top:10px;padding:10px 14px;border-radius:8px;font-size:14.5px}
+.fb.show{display:block}
+.fb.good{background:var(--tint);border-left:5px solid var(--green)}
+.fb.bad{background:#fbefed;border-left:5px solid var(--red)}
+.fb.mid{background:var(--ly);border-left:5px solid var(--gold)}
+.fb b.v{display:block;margin-bottom:3px}
+.btn{font:inherit;font-size:14px;font-weight:bold;padding:8px 16px;border-radius:18px;border:2px solid var(--green);background:var(--green);color:#fff;cursor:pointer}
+.btn.ghost{background:#fff;color:var(--green)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:12px}
+.score{display:flex;align-items:center;gap:14px;border:3px solid var(--green);border-radius:14px;padding:12px 16px;margin-top:6px}
+.score .big{font-size:40px;font-weight:bold;color:var(--green);line-height:1;flex:none}
+.prog{font-size:13px;color:var(--slate);font-weight:bold;letter-spacing:.04em}
+.sr{position:absolute;left:-9999px}
+.foot{margin-top:14px;font-size:12px;color:#777}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border:1px solid #dcdcdc;padding:6px 8px;text-align:left;vertical-align:top}
+th{background:var(--green);color:#fff}
+.tw{overflow-x:auto}
+.dots{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 10px}
+.dot{width:14px;height:14px;border-radius:50%;background:#e2dfcf;display:inline-block}
+.dot.d-ok{background:var(--green)}.dot.d-no{background:var(--red)}
+.dot.d-cur{box-shadow:0 0 0 3px var(--gold)}
+.sect{font-size:12.5px;font-weight:bold;letter-spacing:.08em;color:var(--gold);margin:0 0 6px;text-transform:uppercase}
+.prompt p{margin:0 0 6px}
+.ph{display:flex;gap:12px;align-items:flex-start;border:2px dashed var(--slate);background:#f4f6f6;border-radius:10px;padding:12px 14px;margin:8px 0;font-size:13.5px;color:var(--slate)}
+.ph b{color:var(--text)}
+.ex{background:#fbfaf3;border:1px solid #dcd6b8;border-radius:8px;padding:8px 12px;margin:6px 0;font-size:14px}
+.ex .lab{display:block;font-size:12px;font-weight:bold;letter-spacing:.06em;color:var(--slate);text-transform:uppercase;margin-bottom:2px}
+.cons{margin:10px 0 0;padding:10px 14px;border-radius:8px;font-size:14.5px}
+.cons.best{background:var(--tint);border-left:5px solid var(--green)}.cons.ok{background:var(--ly);border-left:5px solid var(--gold)}
+.cons.risky{background:#fff3e2;border-left:5px solid var(--orange)}.cons.wrong{background:#fbefed;border-left:5px solid var(--red)}
+.debrief{border:3px solid var(--gold);background:#fbf7e6;border-radius:12px;padding:12px 16px;margin-top:12px}
+.debrief div{display:flex;gap:10px;align-items:flex-start;margin:6px 0;font-size:14.5px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body>
+<div class="how"><span class="badge" style="width:36px;height:36px;background:#a8901f"><svg aria-hidden="true" focusable="false" class="lucide lucide-mouse-pointer-click" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" > <path d="M14 4.1 12 6" /> <path d="m5.1 8-2.9-.8" /> <path d="m6 12-1.9 2" /> <path d="M7.2 2.2 8 5.1" /> <path d="M9.037 9.69a.498.498 0 0 1 .653-.653l11 4.5a.5.5 0 0 1-.074.949l-4.349 1.041a1 1 0 0 0-.74.739l-1.04 4.35a.5.5 0 0 1-.95.074z" /> </svg></span><div><p><b>How it works:</b> Walk a fictional block job. At each of eleven stops, choose the fix that meets the rule. Part 1 covers health hazards; Part 2 covers everyday site rules. Feedback explains each answer.</p></div></div>
+<div class="card" style="background:#fbfaf3"><div style="font-size:13px;font-weight:bold;color:var(--slate);margin-bottom:6px">A FICTIONAL SITE · A TWO-STORY MEDICAL OFFICE, THIRD WEEK OF BLOCK WALLS</div><p style="margin:0;font-size:14px">You are walking the site with the superintendent at mid-morning on a hot day.</p></div><div id="items"></div>
+<p class="sr" aria-live="polite" id="live"></p>
+<p class="foot">Practice · not graded · nothing is submitted. Every job in this activity is fictional · USF CTPE Construction Project Management Certificate</p>
+<script>window.ITEMS=[{"id": "1", "title": "Stop 1", "html": "<div class=\"ex\"><span class=\"lab\">At the stockpile</span>A mason is cutting block outdoors with a handheld cutoff saw that has no water feed. The cutting will take about two hours this morning.</div><p style=\"margin:6px 0 0;font-weight:bold\">What meets the silica rule?</p>", "cols": "g1", "options": [{"html": "<span>Keep the dry saw and hand him a paper dust mask</span>"}, {"html": "<span>Switch to a saw with a built-in water feed that keeps water on the blade</span>"}, {"html": "<span>Keep the dry saw and move the cutting downwind of the other crews</span>"}], "right": [1], "ok": [], "fb": {"right": "Table 1 lists the control for this task: water at the blade. Outdoors, for 4 hours or less a shift, no respirator is needed with it. A paper dust mask is not a respirator, and moving downwind protects the other crews but not the mason.", "wrong": "Table 1 lists the control for this task: water at the blade. Outdoors, for 4 hours or less a shift, no respirator is needed with it. A paper dust mask is not a respirator, and moving downwind protects the other crews but not the mason.", "per": {}}, "section": "Part 1: Health hazards"}, {"id": "2", "title": "Stop 2", "html": "<div class=\"ex\"><span class=\"lab\">In the stair core</span>A laborer is cleaning up block dust with a dry push broom.</div><p style=\"margin:6px 0 0;font-weight:bold\">What should change?</p>", "cols": "g1", "options": [{"html": "<span>Nothing; sweeping is housekeeping, not cutting</span>"}, {"html": "<span>Blow the dust out with compressed air instead</span>"}, {"html": "<span>Wet the dust down or use a HEPA-filtered vacuum</span>"}], "right": [2], "ok": [], "fb": {"right": "The silica standard limits dry sweeping and compressed air wherever wet methods or a HEPA vacuum will work. Both put the dust right back in the air the laborer breathes.", "wrong": "The silica standard limits dry sweeping and compressed air wherever wet methods or a HEPA vacuum will work. Both put the dust right back in the air the laborer breathes.", "per": {}}, "section": "Part 1: Health hazards"}, {"id": "3", "title": "Stop 3", "html": "<div class=\"ex\"><span class=\"lab\">At the morning huddle</span>Four laborers start today. The heat index will be in the high 90s by 10 a.m.</div><p style=\"margin:6px 0 0;font-weight:bold\">What does OSHA recommend for their first week?</p>", "cols": "g1", "options": [{"html": "<span>A full shift from the first day, with extra water at lunch</span>"}, {"html": "<span>Build them up: about 20 percent of a normal shift in the heat today, more each day, with water, rest, shade and someone watching them</span>"}, {"html": "<span>Let each of them set his own pace, with no set schedule</span>"}], "right": [1], "ok": [], "fb": {"right": "Almost half of heat-related deaths happen on a worker's first day. OSHA's rule of 20 percent eases new workers in over about a week, with water, rest and shade every day.", "wrong": "Almost half of heat-related deaths happen on a worker's first day. OSHA's rule of 20 percent eases new workers in over about a week, with water, rest and shade every day.", "per": {}}, "section": "Part 1: Health hazards"}, {"id": "4", "title": "Stop 4", "html": "<div class=\"ex\"><span class=\"lab\">After lunch</span>A laborer is confused, slurring his words and stumbling.</div><p style=\"margin:6px 0 0;font-weight:bold\">What do you do?</p>", "cols": "g1", "options": [{"html": "<span>Call 911, start cooling him right away with water, ice and shade, and stay with him</span>"}, {"html": "<span>Send him to sit in his truck with the air conditioning on until he feels better</span>"}, {"html": "<span>Give him a bottle of water and send him home for the day</span>"}], "right": [0], "ok": [], "fb": {"right": "Confusion and slurred speech are signs of heat stroke, a medical emergency. Call 911, cool him now and never leave him alone. Sending him off by himself is how heat stroke turns fatal.", "wrong": "Confusion and slurred speech are signs of heat stroke, a medical emergency. Call 911, cool him now and never leave him alone. Sending him off by himself is how heat stroke turns fatal.", "per": {}}, "section": "Part 1: Health hazards"}, {"id": "5", "title": "Stop 5", "html": "<div class=\"ex\"><span class=\"lab\">At the mortar mixer</span>An unlabeled spray bottle of clear liquid sits on the mixer.</div><p style=\"margin:6px 0 0;font-weight:bold\">What does hazard communication require?</p>", "cols": "g1", "options": [{"html": "<span>Leave it; it is probably water</span>"}, {"html": "<span>Find out what it is, label it or remove it, and make sure its safety data sheet is on file</span>"}, {"html": "<span>Tell the crew to be careful around it</span>"}], "right": [1], "ok": [], "fb": {"right": "Every container needs a label, including the spray bottle a worker filled from a drum, and every chemical needs a safety data sheet workers can reach.", "wrong": "Every container needs a label, including the spray bottle a worker filled from a drum, and every chemical needs a safety data sheet workers can reach.", "per": {}}, "section": "Part 1: Health hazards"}, {"id": "6", "title": "Stop 6", "html": "<div class=\"ex\"><span class=\"lab\">At the north wall</span>The masons are laying a block wall that will stand 18 feet high. Scaffolding is on the inside face only.</div><p style=\"margin:6px 0 0;font-weight:bold\">How wide is the limited access zone, and where?</p>", "cols": "g1", "options": [{"html": "<span>8 feet, on either side</span>"}, {"html": "<span>18 feet, on the scaffolded inside face</span>"}, {"html": "<span>22 feet, on the outside face (the side without scaffolding), along the whole wall</span>"}, {"html": "<span>36 feet, on both sides</span>"}], "right": [2], "ok": [], "fb": {"right": "The zone is the wall's height plus 4 feet (18 + 4 = 22), on the side without scaffolding, for the full length of the wall, set before the wall starts.", "wrong": "The zone is the wall's height plus 4 feet (18 + 4 = 22), on the side without scaffolding, for the full length of the wall, set before the wall starts.", "per": {}}, "section": "Part 2: Everyday site rules"}, {"id": "7", "title": "Stop 7", "html": "<div class=\"ex\"><span class=\"lab\">At the north wall</span>A plumber cuts through the zone to reach his trench.</div><p style=\"margin:6px 0 0;font-weight:bold\">Is that allowed?</p>", "cols": "g1", "options": [{"html": "<span>Yes, if he is wearing a hard hat</span>"}, {"html": "<span>Yes, during the masons' lunch break</span>"}, {"html": "<span>No; only the masons actively building the wall may enter, so route him around it</span>"}], "right": [2], "ok": [], "fb": {"right": "Only the employees actively building the wall may enter the limited access zone. A hard hat will not stop a falling wall, and the zone stays in force at lunch.", "wrong": "Only the employees actively building the wall may enter the limited access zone. A hard hat will not stop a falling wall, and the zone stays in force at lunch.", "per": {}}, "section": "Part 2: Everyday site rules"}, {"id": "8", "title": "Stop 8", "html": "<div class=\"ex\"><span class=\"lab\">At the scaffold</span>An extension ladder to the scaffold's second level ends flush with the platform.</div><p style=\"margin:6px 0 0;font-weight:bold\">What does the rule require?</p>", "cols": "g1", "options": [{"html": "<span>Nothing, as long as someone holds the bottom</span>"}, {"html": "<span>The side rails extend at least 3 feet above the landing, so reset it or use a longer ladder</span>"}, {"html": "<span>The worker steps off from the top rung carefully</span>"}], "right": [1], "ok": [], "fb": {"right": "A ladder used to reach a landing extends at least 3 feet above it, so the worker has something to hold while stepping on and off.", "wrong": "A ladder used to reach a landing extends at least 3 feet above it, so the worker has something to hold while stepping on and off.", "per": {}}, "section": "Part 2: Everyday site rules"}, {"id": "9", "title": "Stop 9", "html": "<div class=\"ex\"><span class=\"lab\">At the temporary panel</span>A cord feeding the mixer has a cut jacket wrapped in tape, and the receptacle it plugs into has no ground-fault protection.</div><p style=\"margin:6px 0 0;font-weight:bold\">What is the fix?</p>", "cols": "g1", "options": [{"html": "<span>Re-tape the cut more neatly</span>"}, {"html": "<span>Keep using it while the ground is dry</span>"}, {"html": "<span>Take the cord out of service and put GFCI protection on the receptacle</span>"}], "right": [2], "ok": [], "fb": {"right": "A damaged cord comes out of service. Temporary 120-volt, 15- and 20-amp receptacles need GFCI protection, unless the employer runs a written assured grounding program.", "wrong": "A damaged cord comes out of service. Temporary 120-volt, 15- and 20-amp receptacles need GFCI protection, unless the employer runs a written assured grounding program.", "per": {}}, "section": "Part 2: Everyday site rules"}, {"id": "10", "title": "Stop 10", "html": "<div class=\"ex\"><span class=\"lab\">On the second floor</span>A new laborer's company-issued gloves and safety vest are both two sizes too big. He asks whether he should buy his own.</div><p style=\"margin:6px 0 0;font-weight:bold\">What is the rule?</p>", "cols": "g1", "options": [{"html": "<span>Yes; PPE that fits is the worker's own cost</span>"}, {"html": "<span>The employer provides PPE that fits him, at no cost to him</span>"}, {"html": "<span>He can work without them until the right size arrives</span>"}], "right": [1], "ok": [], "fb": {"right": "The employer provides the required protective equipment at no cost, and it must fit each worker properly. Gear that does not fit does not protect.", "wrong": "The employer provides the required protective equipment at no cost, and it must fit each worker properly. Gear that does not fit does not protect.", "per": {}}, "section": "Part 2: Everyday site rules"}, {"id": "11", "title": "Stop 11", "html": "<div class=\"ex\"><span class=\"lab\">On the roof deck</span>A welder is making deck welds above stacked cardboard and pallets. No extinguisher is nearby.</div><p style=\"margin:6px 0 0;font-weight:bold\">What happens before the welding continues?</p>", "cols": "g1", "options": [{"html": "<span>Nothing; the welding will be done in ten minutes</span>"}, {"html": "<span>Keep a bucket of water nearby</span>"}, {"html": "<span>Move or cover the combustibles, put an extinguisher at hand, and set the fire watch the hot work permit calls for</span>"}], "right": [2], "ok": [], "fb": {"right": "Hot work needs combustibles moved or covered and an extinguisher at hand. Most companies' programs add a written permit and a fire watch that stays after the work stops.", "wrong": "Hot work needs combustibles moved or covered and an extinguisher at hand. Most companies' programs add a written permit and a fire watch that stays after the work stops.", "per": {}}, "section": "Part 2: Everyday site rules"}];window.FINAL=(n,t)=>n===t?"All eleven right. Breathe, drink, read; brace, climb, plug; wear and watch.":"Check the ones you missed. Breathe, drink, read; brace, climb, plug; wear and watch.";
+(function(){
+  const live = document.getElementById('live');
+  const root = document.getElementById('items');
+  const total = ITEMS.length;
+  let cur = 0, results = [];
+  const dots = document.createElement('div'); dots.className = 'dots'; dots.setAttribute('aria-hidden','true');
+  root.before(dots);
+  function drawDots(){
+    dots.innerHTML = ITEMS.map((it,i)=>`<span class="dot ${results[i]===true?'d-ok':results[i]===false?'d-no':''} ${i===cur?'d-cur':''}"></span>`).join('') +
+      `<span class="prog" style="margin-left:8px">${Math.min(cur+1,total)} of ${total}</span>`;
+  }
+  function show(){
+    drawDots();
+    root.innerHTML = '';
+    if (cur >= total) { return finish(); }
+    const it = ITEMS[cur];
+    const c = document.createElement('section'); c.className='card'; c.id='it-'+it.id;
+    c.innerHTML = (it.section?`<div class="sect">${it.section}</div>`:'') +
+      `<h3><span class="num">${cur+1}</span><span>${it.title||''}</span></h3><div class="prompt">${it.html}</div>
+      <div class="opts ${it.cols||'g2'}" role="group" aria-label="Answer choices"></div><div class="fb" tabindex="-1"></div>
+      <div class="row nextrow" style="display:none"><button class="btn" type="button">${cur+1<total?'Next':'See my results'}</button></div>`;
+    const box = c.querySelector('.opts');
+    it.options.forEach((o,i)=>{const b=document.createElement('button');b.type='button';b.className='opt';b.innerHTML=o.html;b.addEventListener('click',()=>choose(it,c,i));box.appendChild(b);});
+    c.querySelector('.nextrow .btn').addEventListener('click',()=>{cur++;show();const h=root.querySelector('h3,.score');if(h){h.setAttribute('tabindex','-1');h.focus();}});
+    root.appendChild(c);
+  }
+  function choose(it,c,i){
+    const btns=[...c.querySelectorAll('.opt')]; if(btns[0].disabled) return;
+    const isRight=it.right.includes(i), isOk=(it.ok||[]).includes(i);
+    btns.forEach((b,j)=>{b.disabled=true; if(it.right.includes(j)) b.classList.add('right'); else if((it.ok||[]).includes(j)) b.classList.add('ok');});
+    if(!isRight&&!isOk) btns[i].classList.add('wrong');
+    const fb=c.querySelector('.fb');
+    const v=isRight?(it.fb.rv||'Right.'):isOk?(it.fb.ov||'Reasonable, with a different emphasis.'):(it.fb.wv||'Not quite.');
+    const extra=(it.fb.per&&it.fb.per[i])?`<p style="margin:6px 0 0">${it.fb.per[i]}</p>`:'';
+    fb.innerHTML=`<b class="v">${v}</b>${isRight?it.fb.right:isOk?(it.fb.ok||it.fb.right):it.fb.wrong}${extra}`;
+    fb.className='fb show '+(isRight?'good':isOk?'mid':'bad');
+    results[cur]=isRight||isOk; live.textContent=v; drawDots();
+    c.querySelector('.nextrow').style.display='flex';
+  }
+  function finish(){
+    const n=results.filter(x=>x).length;
+    root.innerHTML=`<div class="score" tabindex="-1"><span class="big">${n} / ${total}</span><span class="msg">${window.FINAL?window.FINAL(n,total,results):''}</span></div>
+      <div class="row"><button class="btn ghost" type="button" id="again">Start over</button></div>`;
+    root.querySelector('#again').addEventListener('click',()=>{cur=0;results=[];show();});
+  }
+  show();
+})();
+</script>
+</body></html>

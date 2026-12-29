@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+__STYLE__
+<style>
+.sheet{margin:6px 0 18px}
+.sheet h3{margin-top:6px}
+table.grid td textarea{min-height:44px}
+table.grid th.colh{background:var(--green);color:#fff}
+.rowtools{margin:6px 0 0}
+textarea.big{min-height:180px}
+.docs{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:4px 0 10px}.docs a{display:inline-block;padding:5px 12px;border-radius:14px;border:1px solid var(--green);color:var(--green);text-decoration:none;font-size:.88rem}.docs a:hover{background:var(--soft)}
+.check{background:#fbfaf2;border-left:5px solid var(--gold);padding:8px 12px;border-radius:4px;margin:12px 0;font-size:.9rem}
+.refbox{border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:8px 0;background:var(--soft)}.refbox summary{cursor:pointer;font-weight:bold;color:var(--green)}
+.formtbl{min-width:760px}
+.refs{margin:6px 0 12px}.refs .refs-h{font-weight:bold;margin:0 0 6px}
+.use{background:#eef5f2;border-left:4px solid var(--green);border-radius:4px;padding:6px 10px;margin:2px 0 8px;font-size:.9rem}.use a{font-weight:bold}.use span{font-weight:normal}
+.tie{display:block;margin-top:8px;padding:6px 10px;border-radius:4px;background:#f4f7f6;font-weight:bold}.tie.ok{color:#1d6b3a;background:#e8f3ec}.tie.no{color:#9b1c1c;background:#fbeaea}
+.grid td.calc{background:#f4f7f6;font-variant-numeric:tabular-nums}
+.refs-note{background:#eef5f2;border-left:4px solid var(--green);border-radius:4px;padding:6px 10px;font-size:.92rem}
+.refback{margin:6px 0 0;font-size:.85rem}
+.refs.bottom{border-top:2px solid var(--green);margin-top:18px;padding-top:6px}
+.refdoc{margin:6px 0;background:#fff}.refdoc summary{padding:2px 0}.refdoc .refbody{max-height:520px;overflow:auto;border-top:1px solid var(--line);margin-top:8px;padding:6px 4px;font-size:.88rem}
+.refdoc h4{color:var(--green);margin:12px 0 4px;font-size:.92rem}.refdoc p{margin:0 0 6px}.refdoc p.src{color:var(--muted);font-size:.8rem}.refdoc .kv{display:flex;flex-wrap:wrap;gap:4px 18px;margin:0 0 4px}.refdoc .kv span:first-child{font-weight:bold}
+.refdoc table{font-size:.82rem;min-width:0}.refdoc td,.refdoc th{padding:4px 6px}.refdoc th{background:var(--green);color:#fff}
+.refimg{margin:8px 0}.refimg img{max-width:100%;height:auto;border:1px solid var(--line);border-radius:4px}.refimg figcaption{font-size:.8rem;color:var(--muted)}
+.refpdf{font-size:.82rem;margin:6px 0 2px}
+.prompt{font-weight:normal;color:var(--muted);font-size:.85rem;display:block;margin-top:2px}
+.savebar .savelist{margin:6px 0 0;padding-left:20px}.savebar .savelist li{margin-bottom:4px}.savebar .savenote{margin:4px 0 0;font-size:.88rem;color:var(--muted)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="banner">
+    <h1 id="wbTitle"></h1>
+    <p id="wbSub"></p>
+  </div>
+  <div class="savebar" role="region" aria-label="Saving your progress">
+    <strong>How your work is saved</strong>
+    <ul class="savelist">
+      <li><strong>Automatically, as you type.</strong> Your work stays in this browser on this computer. Leave the page and come back, and it is still here. Nothing is sent to Canvas until you upload your files.</li>
+      <li><strong>Save my progress</strong> downloads a backup copy of this workbook, with your work in it, to your Downloads folder. It is a web page file named like <span class="fname"><span id="savedEx">LastnameFirstname_Week_Workbook_Saved.html</span></span>. Double-click it and it opens in your browser and works the same way. Save one before you stop for the day.</li>
+      <li><strong>Pick up where I left off</strong> brings your work back from that saved copy, or from the Word and Excel files you downloaded this week, even ones you edited since. Use it on another computer or browser, or if your browser history was cleared.</li>
+    </ul>
+    <p class="savenote">The workbook on the assignment page and the workbook opened in its own tab save separately, so work in one place.</p>
+    <div class="row">
+      <button type="button" class="primary" id="saveProgress">Save my progress</button>
+      <button type="button" id="loadProgressBtn">Pick up where I left off</button>
+      <input type="file" id="loadProgress" accept=".html,.htm,.xlsx,.docx" multiple class="sr" aria-label="Choose your saved workbook or your Word and Excel files for this week">
+      <span class="status" id="saveStatus" aria-live="polite"></span>
+    </div>
+  </div>
+  <div class="tabs" role="tablist" aria-label="Workbook sections" id="tabs"></div>
+  <div id="panels"></div>
+</div>
+<script id="saved" type="application/json">{}</script>
+<script id="tpl" type="application/octet-stream">__TEMPLATES__</script>
+<script>
+(function(){
+"use strict";
+var SRC="<!DOCTYPE html>\n"+document.documentElement.outerHTML;
+var CFG=__CONFIG__;
+var SPEC=__SPECS__;
+var REFS=__REFS__;
+var KEY=CFG.storageKey;
+var S={};var storageOK=true;var TPL=null;
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");}
+function num(v){if(v===undefined||v===null)return null;var t=String(v).replace(/[$,\s]/g,"");if(t===""||t==="-")return null;if(/^\(.*\)$/.test(t))t="-"+t.slice(1,-1);var n=Number(t);return isFinite(n)?n:null;}
+function money(n){if(n===null)return "";var a=Math.abs(n).toLocaleString("en-US",{maximumFractionDigits:2});return (n<0?"-$":"$")+a;}
+$("wbTitle").textContent=CFG.title;$("wbSub").textContent=CFG.subtitle;
+
+/* ---------- tabs ---------- */
+var TABS=[["start","Start Here"]].concat(CFG.tabs.map(function(t){return [t.id,t.tab];})).concat([["files","Download Your Files"]]);
+var panels=$("panels");
+TABS.forEach(function(t,i){var b=document.createElement("button");b.type="button";b.setAttribute("role","tab");b.id="t-"+t[0];b.setAttribute("aria-controls","p-"+t[0]);b.innerHTML=esc(t[1])+(t[0]!=="start"&&t[0]!=="files"?'<span class="count" data-count="'+t[0]+'"></span>':"");b.addEventListener("click",function(){show(t[0]);});b.addEventListener("keydown",function(e){var k=e.key,j=-1;if(k==="ArrowRight")j=(i+1)%TABS.length;if(k==="ArrowLeft")j=(i-1+TABS.length)%TABS.length;if(j>-1){e.preventDefault();show(TABS[j][0]);$("t-"+TABS[j][0]).focus();}});$("tabs").appendChild(b);
+  var sec=document.createElement("section");sec.className="panel";sec.id="p-"+t[0];sec.setAttribute("role","tabpanel");sec.setAttribute("aria-labelledby","t-"+t[0]);panels.appendChild(sec);});
+function show(k){TABS.forEach(function(t){var on=t[0]===k;$("t-"+t[0]).setAttribute("aria-selected",on?"true":"false");$("t-"+t[0]).tabIndex=on?0:-1;$("p-"+t[0]).classList.toggle("on",on);});try{sessionStorage.setItem(KEY+"-tab",k);}catch(e){}}
+
+/* ---------- renderers ---------- */
+var SEL=(function(){var m={};(CFG.selects||[]).forEach(function(s){s.keys.forEach(function(k){m[k]=s.options;});});return m;})();
+function ta(key,label,big,rows){if(SEL[key])return '<select data-k="'+esc(key)+'" aria-label="'+esc(label)+'">'+[''].concat(SEL[key]).map(function(o){return '<option value="'+esc(o)+'">'+(o?esc(o):'Choose one')+'</option>';}).join('')+'</select>';return '<textarea data-k="'+esc(key)+'" rows="'+(rows||(big?8:2))+'"'+(big?' class="big"':'')+' aria-label="'+esc(label)+'"></textarea>';}
+var CUR=null;
+function useHTML(key){var u=CUR&&CUR.use&&CUR.use[key];if(!u)return "";var ids=u.ids||u;return '<p class="use"><strong>Open:</strong> '+ids.map(function(id){return '<a href="#" data-openref="'+CUR.id+':'+id+'">'+esc(REFS[id].title)+'</a>';}).join(" \u00b7 ")+(u.note?' <span>'+u.note+'</span>':"")+'</p>';}
+function docParts(sp,parts){if(!parts)return sp.blocks;var out=[];parts.forEach(function(pr){var s=-1,e=sp.blocks.length;sp.blocks.forEach(function(b,i){var t=b.text||"";if(s<0&&b.type!=="table"&&t.indexOf(pr[0])===0)s=i;else if(s>=0&&e===sp.blocks.length&&i>s&&pr[1]&&b.type!=="table"&&t.indexOf(pr[1])===0)e=i;});if(s>=0)out=out.concat(sp.blocks.slice(s,e));});return out;}
+function renderDocx(sp,parts){var h="";docParts(sp,parts).forEach(function(b){
+  if(b.type==="h")h+='<h3>'+esc(b.text)+'</h3>'+useHTML(b.text);
+  else if(b.type==="p")h+='<p class="lead">'+esc(b.text)+'</p>'+useHTML(b.text);
+  else if(b.type==="table"){var single=b.rows.length===1&&b.rows[0].cells.length===1&&b.rows[0].cells[0].input;
+    if(single){var c=b.rows[0].cells[0];h+='<div style="background:var(--entry);padding:6px;border-radius:6px">'+ta(c.input,c.label,true,6)+'</div>';return;}
+    h+='<div class="scroll"><table class="grid formtbl">';b.rows.forEach(function(r){h+='<tr>';r.cells.forEach(function(c,ci){
+      if(r.header)h+='<th scope="col">'+esc(c.text)+(b.rows.some(function(rr){return !rr.header&&rr.cells[ci]&&rr.cells[ci].input;})?' <span class="tag">YOUR ENTRY</span>':'')+'</th>';
+      else if(c.input)h+='<td class="you">'+ta(c.input,c.label,c.big)+'</td>';
+      else h+=(ci===0?'<th scope="row" style="background:none;color:inherit;font-weight:bold;text-align:left">':'<td>')+esc(c.text)+(ci===0?'</th>':'</td>');});h+='</tr>';});h+='</table></div>';}});return h;}
+function rowsKey(fid,si){return "_rows."+fid+"."+si;}
+function rowCount(fid,sh){return Math.max(sh.rows.min,Number(S[rowsKey(fid,sh.si)])||0);}
+function renderRows(fid,sh){var R=sh.rows,n=rowCount(fid,sh),h='<div class="scroll"><table class="grid" style="min-width:'+(R.cols.length*150)+'px"><thead><tr>'+R.heads.map(function(x){return '<th scope="col" class="colh">'+esc(x)+'</th>';}).join("")+'</tr></thead><tbody>';
+  for(var i=1;i<=n;i++){h+='<tr>'+R.cols.map(function(c,ci){return '<td class="you">'+ta(fid+"."+sh.si+".R"+i+"."+c,R.heads[ci]+", row "+i,false)+'</td>';}).join("")+'</tr>';}
+  return h+'</tbody></table></div><div class="rowtools"><button type="button" data-addrow="'+fid+'|'+sh.si+'">Add a row</button></div>';}
+function renderXlsx(sp,only){var h="";sp.sheets.forEach(function(sh){sh.fid=sp.fid+"."+sh.si;if(sh.hide||(only&&only.indexOf(sh.si)<0))return;
+  var inner=(sh.note?'<p class="lead">'+esc(sh.note)+'</p>':'');
+  if(sh.grid.length){var allBig=sh.grid.length===1&&sh.grid[0].cells.some(function(c){return c.big;});
+    if(allBig){var c=sh.grid[0].cells.filter(function(c){return c.input;})[0];inner+='<div style="background:var(--entry);padding:6px;border-radius:6px">'+ta(c.input,sh.title||sh.name,true,12)+'</div>';}
+    else{inner+='<div class="scroll"><table class="grid">';sh.grid.forEach(function(g){var hdr=g.cells.some(function(c){return c.header;});
+      var ncol=g.cells.length,cells=g.cells;while(cells.length&&!cells[cells.length-1].input&&!cells[cells.length-1].text)cells=cells.slice(0,-1);
+      if(!hdr&&cells.length===1&&!cells[0].input){inner+='<tr><td colspan="'+ncol+'" class="subh">'+esc(cells[0].text)+'</td></tr>';return;}
+      inner+='<tr>'+cells.map(function(c){if(c.skip)return "";var sp=c.span?' colspan="'+c.span+'"':'';if(c.input)return '<td class="you"'+sp+'>'+ta(c.input,(sh.name+" "+c.ref),c.big)+'</td>';if(hdr)return '<th scope="col" class="colh"'+sp+'>'+esc(c.text)+'</th>';if(c.f)return '<td class="calc"'+sp+' data-f="'+esc(c.text)+'" data-s="'+sh.fid+'"></td>';return '<td'+sp+'>'+esc(fmtNum(c.text))+'</td>';}).join("")+'</tr>';});inner+='</table></div>';}}
+  if(sh.rows)inner+='<div data-rowsbox="'+sp.fid+'|'+sh.si+'"></div>';
+  if(sh.ref)h+='<details class="refbox"><summary>'+esc(sh.title||sh.name)+'</summary>'+inner+'</details>';
+  else h+='<div class="sheet"><h3>'+esc(sh.title||sh.name)+'</h3>'+useHTML(sh.name)+inner+'</div>';});return h;}
+function renderRowsAll(){document.querySelectorAll("[data-rowsbox]").forEach(function(box){var p=box.getAttribute("data-rowsbox").split("|"),sp=SPEC[p[0]],sh=sp.sheets.filter(function(s){return String(s.si)===p[1];})[0];box.innerHTML=renderRows(p[0],sh);});}
+function renderFields(sp,section,date){var h='<div class="formgrid">';if(date)h+='<div class="lab"><label for="wb-date">Date</label></div><div><input type="date" id="wb-date" data-k="'+sp.fid+'.date"></div>';
+  sp.fields.filter(function(f){return f.section===section;}).forEach(function(f){var id="f-"+f.key.replace(/\W/g,"-");h+='<div class="lab"><label for="'+id+'">'+esc(f.label)+'</label>'+(f.prompt?'<span class="hint">'+esc(f.prompt)+'</span>':'')+useHTML(f.label)+'</div><div style="background:var(--entry)"><textarea id="'+id+'" data-k="'+esc(f.key)+'" rows="4"></textarea></div>';});return h+'</div>';}
+function docsHTML(docs){if(!docs||!docs.length)return "";return '<div class="docs"><strong>Drawings (open beside the workbook):</strong>'+docs.map(function(d){return '<a href="'+esc(d[1])+'" target="_blank" rel="noopener">'+esc(d[0])+'</a>';}).join("")+'</div>';}
+function refsHTML(ids,tid,bottom){if(!ids||!ids.length)return "";return '<div class="refs'+(bottom?' bottom':'')+'"><p class="refs-h">'+(bottom?'Reference documents for this step':'Reference documents for this step. Open any one as you need it:')+'</p>'+ids.map(function(id){var r=REFS[id];return '<details class="refbox refdoc" data-ref="'+tid+':'+id+'"><summary>'+esc(r.title)+'</summary><p class="refback" hidden><a href="#" data-refback="1">Back to where you were</a></p><div class="refbody">'+r.html+'</div><p class="refpdf"><a href="'+esc(r.pdf)+'" target="_blank" rel="noopener">View the original (PDF)</a></p></details>';}).join("")+'</div>';}
+
+/* start tab */
+(function(){var h='<h2>Start Here</h2><p class="lead">'+CFG.start.lead+'</p><h3>Your Name for the File Names</h3><div class="nameform"><div><label class="small" for="firstName">First name</label><input type="text" id="firstName" data-k="who.first" autocomplete="given-name"></div><div><label class="small" for="lastName">Last name</label><input type="text" id="lastName" data-k="who.last" autocomplete="family-name"></div><div><label class="small" for="ver">Version number</label><input type="text" id="ver" data-k="who.ver" inputmode="numeric" placeholder="1"></div></div><p class="msg" id="namePreview"></p><div class="note"><strong>Coming back to finish?</strong> Click <strong>Pick up where I left off</strong> at the top and choose your saved workbook, or the Word and Excel files you downloaded.</div><h3>What You Will Do</h3><ol class="steps">'+CFG.start.steps.map(function(s){return '<li>'+s+'</li>';}).join("")+'</ol>'+(CFG.start.note?'<div class="note">'+CFG.start.note+'</div>':'');$("p-start").innerHTML=h;})();
+/* step tabs */
+CFG.tabs.forEach(function(t){CUR=t;var bot=t.refsPos==="bottom"&&t.refs&&t.refs.length,sp=SPEC[t.file],h='<h2>'+esc(t.h2)+'</h2>'+(t.lead?'<p class="lead">'+t.lead+'</p>':'')+(bot?'<p class="refs-note">'+(t.refsNote||'The documents for this step are at the bottom of this tab. Each section below names the one to open; click its name to jump to it.')+'</p>':refsHTML(t.refs,t.id))+docsHTML(t.docs);
+  if(sp.kind==="docx")h+=renderDocx(sp,t.parts);else if(sp.kind==="xlsx")h+=renderXlsx(sp,t.sheets);else h+=renderFields(sp,t.section,t.date);
+  if(t.after)h+=t.after;
+  if(bot)h+=refsHTML(t.refs,t.id,true);
+  if(t.check)h+='<div class="check">'+t.check+'</div>';
+  if(t.download)h+='<div class="dl"><p>Download this step as '+(fileOf(t.file).fname.slice(-4)==="xlsx"?"an Excel":"a Word")+' file: <span class="fname" data-fn="'+t.file+'"></span></p><button type="button" class="primary" data-dl="'+t.file+'">'+esc(t.download)+'</button><div class="msg" data-msg="'+t.file+'" aria-live="polite"></div></div>';
+  else if(t.note)h+='<p class="helper">'+t.note+'</p>';
+  $("p-"+t.id).innerHTML=h;});
+$("p-files").innerHTML='<h2>Download Your Files</h2><p class="lead">Upload these files to the Week '+CFG.week+' assignment. They are Word and Excel files, so you can open them later, keep editing, and reuse them as templates on a real job. Keep a copy in your portfolio folder too: your capstone portfolio is built from them.</p><ul class="files" id="fileList"></ul><div class="dl"><p>Download each file with its own button, or all of them at once. If your browser asks, allow this page to download multiple files.</p><button type="button" class="primary" id="dlAll">Download all my files</button><div class="msg" id="dlAllMsg" aria-live="polite"></div></div><div class="note"><strong>Want to change something after you downloaded?</strong> If your work is still here, make the change, raise the version number on the Start Here tab, and download again. If it is not, click <strong>Pick up where I left off</strong> at the top and choose your Word and Excel files (you can pick them all at once). Your work comes back into the workbook, including any edits you made in Word or Excel.</div>';
+renderRowsAll();
+
+/* ---------- state ---------- */
+function allFields(){return Array.prototype.slice.call(document.querySelectorAll("[data-k]"));}
+function setStatus(t,bad){var s=$("saveStatus");s.textContent=t;s.classList.toggle("bad",!!bad);}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify({v:1,saved:new Date().toISOString(),data:S}));setStatus("Saved in this browser at "+new Date().toLocaleTimeString([], {hour:"numeric",minute:"2-digit"})+". Click Save my progress for a copy you can take anywhere.");}catch(e){storageOK=false;setStatus("This browser is not saving your work automatically. Click Save my progress before you close this page.",true);}}
+var tmr=null;
+document.addEventListener("input",function(e){var k=e.target.getAttribute("data-k");if(!k)return;S[k]=e.target.value;recalc();clearTimeout(tmr);tmr=setTimeout(persist,400);});
+function fill(){renderRowsAll();allFields().forEach(function(el){var k=el.getAttribute("data-k"),v=S[k]!==undefined?S[k]:"";if(el.tagName==="SELECT"&&v&&![].some.call(el.options,function(o){return o.value===v;})){var o=document.createElement("option");o.value=v;o.textContent=v;el.appendChild(o);}el.value=v;});recalc();}
+var BACK=null;
+document.addEventListener("click",function(e){var a=e.target.closest("[data-openref]");if(a){e.preventDefault();var d=document.querySelector('details[data-ref="'+a.getAttribute("data-openref")+'"]');if(!d)return;BACK=a;d.open=true;var bk=d.querySelector(".refback");if(bk)bk.hidden=false;d.scrollIntoView({behavior:"smooth",block:"start"});var su=d.querySelector("summary");if(su)su.focus({preventScroll:true});return;}
+  var r=e.target.closest("[data-refback]");if(r){e.preventDefault();if(BACK){BACK.scrollIntoView({behavior:"smooth",block:"center"});BACK.focus({preventScroll:true});}return;}});
+document.addEventListener("click",function(e){var b=e.target.closest("[data-addrow]");if(!b)return;var p=b.getAttribute("data-addrow").split("|"),sp=SPEC[p[0]],sh=sp.sheets.filter(function(s){return String(s.si)===p[1];})[0];S[rowsKey(p[0],sh.si)]=rowCount(p[0],sh)+1;fill();persist();});
+function fmtNum(t){return /^-?\d{4,}(\.\d+)?$/.test(String(t))?Number(t).toLocaleString("en-US",{maximumFractionDigits:2}):t;}
+/* live results for the starter's Excel formulas (SUM, ROUND, + - * /); anything else says it is calculated in Excel */
+var CELLS=null;
+function cellMap(){if(CELLS)return CELLS;CELLS={};Object.keys(SPEC).forEach(function(k){var sp=SPEC[k];if(sp.kind!=="xlsx")return;sp.sheets.forEach(function(sh){var m=CELLS[sp.fid+"."+sh.si]={};sh.grid.forEach(function(g){g.cells.forEach(function(c,ci){var ref=c.ref||(n2c(ci+1)+g.r);if(c.input)m[ref]={k:c.input};else m[ref]={t:c.text,f:c.f};});});});});return CELLS;}
+function n2c(n){var s="";while(n){var r=(n-1)%26;s=String.fromCharCode(65+r)+s;n=(n-1-r)/26;}return s;}
+function c2n(c){var n=0;for(var i=0;i<c.length;i++)n=n*26+c.charCodeAt(i)-64;return n;}
+function fval(sid,ref,depth){var m=cellMap()[sid]||{},c=m[ref];if(!c)return 0;if(c.k)return num(S[c.k])||0;if(c.f)return feval(sid,c.t,(depth||0)+1);return num(c.t)||0;}
+function feval(sid,f,depth){if(depth>20)return NaN;var e=String(f).replace(/^=/,"");if(/[A-Z]{2,}\(/.test(e.replace(/SUM\(|ROUND\(/g,"")))return NaN;
+  e=e.replace(/SUM\(([A-Z]+)(\d+):([A-Z]+)(\d+)\)/g,function(_,a,r1,b,r2){var t=0;for(var cc=c2n(a);cc<=c2n(b);cc++)for(var r=+r1;r<=+r2;r++)t+=fval(sid,n2c(cc)+r,depth);return "("+t+")";});
+  e=e.replace(/ROUND\(/g,"Math.round(").replace(/,\s*0\)/g,")");
+  e=e.replace(/\b([A-Z]{1,2})(\d+)\b/g,function(_,a,r){return "("+fval(sid,a+r,depth)+")";});
+  if(/[^0-9+\-*\/().\seMathround]/.test(e))return NaN;try{return Function("return ("+e+")")();}catch(x){return NaN;}}
+function evalCells(){CELLS=null;Array.prototype.forEach.call(document.querySelectorAll("td.calc"),function(td){var v=feval(td.getAttribute("data-s"),td.getAttribute("data-f"),0);td.textContent=isFinite(v)?Math.round(v*100)/100===0?"0":(Math.round(v*100)/100).toLocaleString("en-US"):"Calculated in Excel";});}
+function recalc(){counts();names();evalCells();if(CFG.recalc)try{(new Function("S","num","money","$","fval",CFG.recalc))(S,num,money,$,fval);}catch(e){}}
+function counts(){CFG.tabs.forEach(function(t){var els=allFields().filter(function(el){return $("p-"+t.id).contains(el);});var f=els.filter(function(el){return (el.value||"").trim()!=="";}).length;var c=document.querySelector('[data-count="'+t.id+'"]');if(c)c.textContent=f+"/"+els.length;});}
+
+/* ---------- file names ---------- */
+function stem(){var f=(S["who.first"]||"").replace(/[^A-Za-z0-9]/g,""),l=(S["who.last"]||"").replace(/[^A-Za-z0-9]/g,"");return (l||"Lastname")+(f||"Firstname");}
+function ver(){var v=String(S["who.ver"]||"1").replace(/[^0-9]/g,"");return v||"1";}
+function fileOf(fid){return CFG.files.filter(function(f){return f.fid===fid;})[0];}
+function fname(fid){return stem()+fileOf(fid).fname.replace("{v}",ver());}
+function names(){document.querySelectorAll("[data-fn]").forEach(function(el){el.textContent=fname(el.getAttribute("data-fn"));});var named=(S["who.first"]||"").trim()&&(S["who.last"]||"").trim();$("namePreview").textContent=named?"Your files will be named like "+fname(CFG.files[0].fid)+".":"Enter your name so your files are named correctly.";
+  $("fileList").innerHTML=CFG.files.map(function(f){return '<li><span class="fname">'+esc(fname(f.fid))+'</span> '+esc(f.label)+' <button type="button" data-dl="'+f.fid+'">Download</button></li>';}).join("");}
+
+/* ---------- save and load ---------- */
+function download(blob,name){var u=URL.createObjectURL(blob),a=document.createElement("a");a.href=u;a.download=name;document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(u);a.remove();},1500);}
+function savedName(){return stem()+"_Week"+CFG.week+"_Workbook_Saved.html";}
+(function(){var e=$("savedEx");if(e)e.textContent="LastnameFirstname_Week"+CFG.week+"_Workbook_Saved.html";})();
+$("saveProgress").addEventListener("click",function(){var rec=JSON.stringify({workbook:CFG.wbId,v:1,saved:new Date().toISOString(),data:S}).replace(/</g,"\\u003c");var html=SRC.replace(/<script id="saved" type="application\/json">[\s\S]*?<\/script>/,function(){return '<script id="saved" type="application/json">'+rec+'<\/script>';});download(new Blob([html],{type:"text/html"}),savedName());persist();setStatus("Saved. A copy of your workbook with your work in it, "+savedName()+", is in your Downloads folder. Open it any time to keep going.");});
+$("loadProgressBtn").addEventListener("click",function(){$("loadProgress").click();});
+function readRec(text){var m=/<script id="saved" type="application\/json">([\s\S]*?)<\/script>/.exec(text);var o=JSON.parse(m?m[1]:text);if(!o||o.workbook!==CFG.wbId||typeof o.data!=="object")throw 0;return o;}
+__UNZIP__
+function xmlDoc(t){return new DOMParser().parseFromString(t,"application/xml");}
+function clean(s){return (s||"").replace(/_{3,}/g,"").trim();}
+function nameFromFile(n){if((S["who.first"]||"").trim()||(S["who.last"]||"").trim())return;var m=/^([A-Z][a-z'\-]+)([A-Z][A-Za-z'\-]+)_\d/.exec(n||"");if(m){S["who.last"]=m[1];S["who.first"]=m[2];}var v=/_v(\d+)\./.exec(n||"");if(v&&!(S["who.ver"]||"").trim())S["who.ver"]=v[1];}
+function setName(nm){nm=clean(nm);if(nm&&!(S["who.first"]||"").trim()&&!(S["who.last"]||"").trim()){var parts=nm.split(/\s+/);S["who.first"]=parts.shift();S["who.last"]=parts.join(" ");}}
+function setDate(fid,dt){dt=clean(dt);if(!dt)return;var d=new Date(dt);if(!isNaN(d))S[fid+".date"]=d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");}
+function sheetFiles(z){return Promise.all([entryText(z,"xl/workbook.xml"),entryText(z,"xl/_rels/workbook.xml.rels")]).then(function(t){var wb=xmlDoc(t[0]),rels=xmlDoc(t[1]),map={};allLn(rels.documentElement,"Relationship").forEach(function(r){var tg=r.getAttribute("Target").replace(/^\//,"");map[r.getAttribute("Id")]=/^xl\//.test(tg)?tg:"xl/"+tg;});return allLn(wb.documentElement,"sheet").map(function(s){return {name:s.getAttribute("name"),file:map[s.getAttributeNS("http://schemas.openxmlformats.org/officeDocument/2006/relationships","id")||s.getAttribute("r:id")]};});});}
+function readXlsx(z){return sheetFiles(z).then(function(list){var names=list.map(function(x){return x.name;}).join("|");var fid=null;Object.keys(SPEC).forEach(function(k){if(SPEC[k].kind==="xlsx"&&SPEC[k].sheets.map(function(s){return s.name;}).join("|")===names)fid=k;});if(!fid)throw new Error("unknown");var sp=SPEC[fid];
+  return entryText(z,"xl/sharedStrings.xml").then(function(sst){var ss=sst?allLn(xmlDoc(sst).documentElement,"si").map(function(si){return allLn(si,"t").map(function(x){return x.textContent;}).join("");}):[];
+    return Promise.all(sp.sheets.map(function(sh,i){return entryText(z,list[i].file).then(function(t){var cells={};if(t)allLn(xmlDoc(t).documentElement,"c").forEach(function(c){var r=c.getAttribute("r"),ty=c.getAttribute("t"),v=kids(c,"v")[0],val="";if(ty==="s"&&v)val=ss[+v.textContent]||"";else if(ty==="inlineStr")val=allLn(c,"t").map(function(x){return x.textContent;}).join("");else if(v)val=v.textContent;cells[r]=val;});
+      sh.grid.forEach(function(g){g.cells.forEach(function(c){if(c.input){var v=cells[c.ref]||"";if(/^Write your briefing here\.?$|^Type here\.?$/.test(v.trim()))v="";S[c.input]=v;}});});
+      if(sh.rows){var n=0;for(var r=sh.rows.start;r<sh.rows.start+200;r++){var any=sh.rows.cols.some(function(c){return (cells[c+r]||"").trim();});if(!any)break;n++;sh.rows.cols.forEach(function(c){S[fid+"."+sh.si+".R"+n+"."+c]=cells[c+r]||"";});}S[rowsKey(fid,sh.si)]=n;}
+    });})).then(function(){return fileOf(fid).label;});});});}
+function readDocx(z){return entryText(z,"word/document.xml").then(function(t){if(!t)throw new Error("unknown");var body=allLn(xmlDoc(t).documentElement,"body")[0],all=wText(body);
+  var fid=null;Object.keys(SPEC).forEach(function(k){var sp=SPEC[k];if(sp.kind!=="xlsx"&&sp.sig&&all.indexOf(sp.sig)>-1)fid=k;});if(!fid)throw new Error("unknown");var sp=SPEC[fid];
+  if(sp.kind==="docx"){var keys={};sp.keys.forEach(function(k){keys[k]=1;});var ti=-1;kids(body,"tbl").length;Array.prototype.forEach.call(body.childNodes,function(n){if(n.nodeType!==1)return;if(n.localName==="tbl"){ti++;kids(n,"tr").forEach(function(tr,ri){kids(tr,"tc").forEach(function(tc,ci){var k=fid+".t"+ti+"r"+ri+"c"+ci;if(keys[k])S[k]=cellParas(tc).replace(/^Type here\.\s*/,"");});});}else if(n.localName==="p"){var s=wText(n).trim(),m;if((m=/^Name:\s*(.*?)(\s+Date:\s*(.*))?$/.exec(s))){setName(m[1]);if(m[3])setDate(fid,m[3]);}}});}
+  else{var labels={};sp.fields.forEach(function(f){labels[f.label]=f.key;});var head=null;Array.prototype.forEach.call(body.childNodes,function(n){if(n.nodeType!==1)return;if(n.localName==="p"){var s=wText(n).trim(),m;if(labels[s])head=labels[s];if((m=/^Name:\s*(.*?)\s+Date:\s*(.*)$/.exec(s))){setName(m[1]);setDate(fid,m[2]);}}else if(n.localName==="tbl"&&head){var tc=allLn(n,"tc")[0];if(tc)S[head]=cellParas(tc);head=null;}});}
+  return fileOf(fid).label;});}
+function importFile(f){return new Promise(function(res,rej){var rd=new FileReader();rd.onerror=function(){rej(new Error("read"));};
+  if(/\.html?$/i.test(f.name)){rd.onload=function(){try{var o=readRec(rd.result);Object.keys(o.data).forEach(function(k){S[k]=o.data[k];});res("saved workbook");}catch(x){rej(new Error("unknown"));}};rd.readAsText(f);}
+  else{rd.onload=function(){try{var z=unzipEntries(rd.result);(z["word/document.xml"]?readDocx(z):readXlsx(z)).then(res,rej);}catch(x){rej(new Error("unknown"));}};rd.readAsArrayBuffer(f);}});}
+$("loadProgress").addEventListener("change",function(e){var fs=Array.prototype.slice.call(e.target.files||[]);e.target.value="";if(!fs.length)return;var ok=[],bad=[];
+  fs.reduce(function(pr,f){return pr.then(function(){return importFile(f).then(function(w){ok.push(w);nameFromFile(f.name);},function(){bad.push(f.name);});});},Promise.resolve()).then(function(){fill();if(ok.length)persist();var msg=ok.length?"Your work is back: "+ok.join(", ")+".":"";if(bad.length)msg+=(msg?" ":"")+"Could not read "+bad.join(", ")+". Choose your saved workbook or the Word and Excel files you downloaded from this workbook.";setStatus(msg,!!bad.length&&!ok.length);});});
+
+__ZIP__
+/* ---------- Office XML fillers ---------- */
+function xe(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F]/g,"");}
+function v(k){return (S[k]||"").trim();}
+function xcell(ref,s,val){if(val===null||val===undefined||val==="")return '<c r="'+ref+'" s="'+s+'"/>';if(/^-?\d+(\.\d+)?$/.test(String(val).trim()))return '<c r="'+ref+'" s="'+s+'" t="n"><v>'+String(val).trim()+'</v></c>';return '<c r="'+ref+'" s="'+s+'" t="inlineStr"><is><t xml:space="preserve">'+xe(val)+'</t></is></c>';}
+function wRuns(text,blankAs){if(!text)return blankAs===undefined?"":'<w:r><w:t xml:space="preserve">'+blankAs+'</w:t></w:r>';var lines=String(text).split(/\r?\n/);return '<w:r>'+lines.map(function(l,i){return (i?'<w:br/>':'')+'<w:t xml:space="preserve">'+xe(l)+'</w:t>';}).join("")+'</w:r>';}
+function wParas(text,minParas){var out="";var paras=text?String(text).split(/\r?\n/):[];paras.forEach(function(p){out+='<w:p>'+(p?'<w:r><w:t xml:space="preserve">'+xe(p)+'</w:t></w:r>':'')+'</w:p>';});var need=(minParas||1)-paras.length;for(var i=0;i<need;i++)out+='<w:p/>';return out||'<w:p><w:r/></w:p>';}
+function fullName(){return [v("who.first"),v("who.last")].filter(Boolean).join(" ");}
+function niceDate(fid){var d=v(fid+".date");if(!d)return "";var p=d.split("-");return new Date(+p[0],+p[1]-1,+p[2]).toLocaleDateString("en-US",{year:"numeric",month:"long",day:"numeric"});}
+function makeFile(fid,T){var sp=SPEC[fid],parts=T[fid],enc=new TextEncoder(),files=[];
+  Object.keys(parts).forEach(function(n){var p=parts[n],data;if(p.t!==undefined){var x=p.t;
+    if(sp.kind!=="xlsx"){x=x.replace(/\{\{P:([^}]+)\}\}/g,function(m,k){var big=/\.(own|reflect|step|hazard|ibis|ksc)$/.test(k);return wParas(v(k),big?3:1);}).replace(/\{\{R:name\}\}/g,wRuns(fullName(),"__________________________________")).replace(/\{\{R:date\}\}/g,wRuns(niceDate(fid),"________________"));
+      x=x.replace(/LastnameFirstname_\d\d_[A-Za-z_]+_v1\.docx/g,xe(fname(fid)));}
+    else{x=x.replace(/\{\{X:(\d+):([A-Z]+\d+):(\d+)\}\}/g,function(m,si,ref,st){return xcell(ref,st,v(fid+"."+si+"."+ref));}).replace(/\{\{ROWS:(\d+)\}\}/g,function(m,si){var sh=sp.sheets.filter(function(s){return String(s.si)===si;})[0],n=Number(S[rowsKey(fid,sh.si)])||0,out="";var used=0;for(var i=1;i<=Math.max(n,sh.rows.min);i++){var any=sh.rows.cols.some(function(c){return v(fid+"."+si+".R"+i+"."+c);});if(!any)continue;used++;var r=sh.rows.start+used-1;out+='<row r="'+r+'">'+sh.rows.cols.map(function(c){return xcell(c+r,sp.yellow,v(fid+"."+si+".R"+i+"."+c));}).join("")+'</row>';}return out;});}
+    data=enc.encode(x);}else data=b64(p.b);files.push({name:n,data:data});});return zip(files);}
+function msgEl(k){return document.querySelector('[data-msg="'+k+'"]');}
+function doDownload(k){var m=msgEl(k);if(m){m.className="msg";m.textContent="Preparing your file...";}
+  return loadTpl().then(function(T){return makeFile(k,T);}).then(function(blob){download(blob,fname(k));if(m)m.textContent="Downloaded "+fname(k)+". Check your Downloads folder.";persist();})
+  .catch(function(e){var t=e&&e.message==="old"?"This browser is too old to build the file. Open this workbook in a current version of Chrome, Edge, Firefox or Safari.":"The file could not be built. Click Save my progress, then try again in a current browser.";if(m){m.className="msg err";m.textContent=t;}else setStatus(t,true);});}
+document.addEventListener("click",function(e){var b=e.target.closest("[data-dl]");if(b)doDownload(b.getAttribute("data-dl"));});
+$("dlAll").addEventListener("click",function(){var ks=CFG.files.map(function(f){return f.fid;}),i=0;$("dlAllMsg").textContent="Downloading your files...";(function next(){if(i>=ks.length){$("dlAllMsg").textContent="Done. Check your Downloads folder for all "+ks.length+" files.";return;}doDownload(ks[i++]).then(function(){setTimeout(next,700);});})();});
+
+/* ---------- start ---------- */
+var L=null,E=null;
+try{var ls=localStorage.getItem(KEY);if(ls)L=JSON.parse(ls);}catch(e){storageOK=false;}
+try{var em=JSON.parse(document.getElementById("saved").textContent||"{}");if(em&&em.data)E=em;}catch(e){}
+function when(o){return new Date(o.saved).toLocaleString([], {month:"short",day:"numeric",hour:"numeric",minute:"2-digit"});}
+if(E&&(!L||!L.data||E.saved>=L.saved)){S=E.data;setStatus("This is your saved workbook from "+when(E)+". Your work is here; keep going.");}
+else if(L&&L.data){S=L.data;setStatus("Welcome back. Your work from "+when(L)+" was restored from this browser.");}
+else{Object.keys(CFG.prefill||{}).forEach(function(k){S[k]=CFG.prefill[k];});setStatus(storageOK?"Nothing saved yet in this browser.":"This browser is not saving your work automatically. Click Save my progress before you close this page.",!storageOK);}
+fill();
+var first="start";try{first=sessionStorage.getItem(KEY+"-tab")||"start";}catch(e){}
+show(TABS.some(function(t){return t[0]===first;})?first:"start");
+})();
+</script>
+</body>
+</html>
